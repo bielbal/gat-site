@@ -14,13 +14,28 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
-  // Fecha o menu mobile ao navegar e com Esc.
+  // Fecha o menu mobile ao navegar; Esc fecha e devolve o foco ao botão;
+  // clique fora fecha; página não rola atrás do menu aberto.
   useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
   useEffect(() => {
     if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      document.querySelector<HTMLButtonElement>(".menu-botao")?.focus();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".topo")) setMenuOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [menuOpen]);
 
   const links = [
@@ -35,7 +50,12 @@ export function Header() {
   return (
     <header className="topo">
       <div className="topo-interno">
-        <Link className="marca" to="/" aria-label={pick("gat — início", "gat — home")}>
+        <Link
+          className="marca"
+          to="/"
+          aria-label={pick("gat — início", "gat — home")}
+          aria-current={location.pathname === "/" && !location.hash ? "page" : undefined}
+        >
           <span className="marca-gato" aria-hidden="true">
             <CatMascot />
           </span>
@@ -53,7 +73,11 @@ export function Header() {
           className="menu-botao"
           aria-expanded={menuOpen}
           aria-controls="menu-principal"
-          aria-label={pick("Abrir ou fechar o menu", "Open or close the menu")}
+          aria-label={
+            menuOpen
+              ? pick("Fechar o menu", "Close the menu")
+              : pick("Abrir o menu", "Open the menu")
+          }
           onClick={() => setMenuOpen((o) => !o)}
         >
           <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span>
@@ -74,7 +98,20 @@ export function Header() {
                 {l.label}
               </NavLink>
             ) : (
-              <Link key={l.to} to={l.to}>
+              <Link
+                key={l.to}
+                to={l.to}
+                className={
+                  location.pathname === "/" && location.hash === l.to.slice(1)
+                    ? "ativo"
+                    : undefined
+                }
+                aria-current={
+                  location.pathname === "/" && location.hash === l.to.slice(1)
+                    ? "true"
+                    : undefined
+                }
+              >
                 {l.label}
               </Link>
             ),

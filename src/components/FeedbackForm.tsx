@@ -45,6 +45,13 @@ export function FeedbackForm({
 
   return (
     <section className="secao pagina">
+      <p className="guia-trilha" aria-label={pick("Você está aqui", "You are here")}>
+        <Link to="/">gat</Link>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">
+          {bug ? pick("Reportar bug", "Report a bug") : pick("Sugestões", "Suggestions")}
+        </span>
+      </p>
       <SectionHeading
         eyebrow={bug ? pick("reportar bug", "report a bug") : pick("sugestões", "suggestions")}
         title={
@@ -73,7 +80,7 @@ export function FeedbackForm({
         }
       />
 
-      <nav className="guia-nav" aria-label={pick("Tipo de formulário", "Form type")}>
+      <nav className="feedback-abas" aria-label={pick("Tipo de formulário", "Form type")}>
         <Link to="/sugestoes" className={!bug ? "ativo" : undefined} aria-current={!bug || undefined}>
           💡 {pick("Sugestões", "Suggestions")}
         </Link>
@@ -83,7 +90,7 @@ export function FeedbackForm({
       </nav>
 
       {!configured ? (
-        <aside className="dica dica-aviso" role="status">
+        <aside className="dica" role="status">
           <Paw className="dica-pata" />
           {pick(
             "Este canal ainda não foi configurado neste site. Enquanto isso, abre uma issue no GitHub — a gente lê tudo por lá.",

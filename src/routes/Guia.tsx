@@ -35,9 +35,9 @@ export default function Guia() {
         <li>
           <h2>3. Conecte o projeto</h2>
           <pre>
-            <code>{`gat connect usuario/repo
-# ou crie um repositório novo daqui mesmo:
-gat new meu-projeto`}</code>
+            <code>{`gat connect
+# abre um menu: conectar um repositório existente,
+# clonar um do GitHub ou criar um novo`}</code>
           </pre>
         </li>
         <li>
@@ -48,7 +48,8 @@ gat new meu-projeto`}</code>
           <p>
             Um comando salva (add + commit) e envia (push). Só local?{" "}
             <code>gat save "mensagem"</code>. Sem mensagem no terminal, o gat pergunta e oferece{" "}
-            <strong>enviar ou local</strong> numa tecla — Enter envia.
+            <strong>enviar ou local</strong> numa tecla — Enter envia. Pra sincronizar os dois
+            lados de uma vez (baixar + enviar), rode <code>gat sync</code>.
           </p>
         </li>
       </ol>

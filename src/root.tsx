@@ -24,7 +24,7 @@ export const meta: MetaFunction = () => [
   {
     name: "description",
     content:
-      "gat é uma linha de comando que torna o git intuitivo: save, sync, up, down, status, undo, cancel, connect e login. Interface bonita com Ink, erros em português claro, instalador de 1 comando.",
+      "gat é uma linha de comando que torna o git intuitivo: save, up, down, sync, status, undo, cancel, connect e login. Interface bonita com Ink, erros em português claro, instalador de 1 comando.",
   },
   { property: "og:title", content: "gat — git sem complicação" },
   {
@@ -42,7 +42,7 @@ export const links: LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=JetBrains+Mono:wght@400..800&display=swap",
   },
 ];
 
@@ -93,7 +93,7 @@ export default function App() {
           <a className="pular" href="#conteudo">
             Pular pro conteúdo
           </a>
-          <div className="faixa faixa-topo" aria-hidden="true" />
+          <div className="faixa" aria-hidden="true" />
           <Header />
           <main id="conteudo">
             <Outlet />

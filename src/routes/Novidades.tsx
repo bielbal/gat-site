@@ -1,7 +1,8 @@
-import { useLoaderData } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import { Paw } from "../components/Cat";
 import { Mark, SectionHeading } from "../components/SectionHeading";
 import { GITHUB_URL } from "../lib/content";
+import { fmtDate } from "../lib/format-date";
 import { getNews } from "../lib/github.server";
 import { useLang, usePick } from "../lib/lang";
 
@@ -18,17 +19,6 @@ export async function loader() {
   return news;
 }
 
-function fmtDate(iso: string, lang: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 export default function Novidades() {
   const pick = usePick();
   const { lang } = useLang();
@@ -36,6 +26,11 @@ export default function Novidades() {
 
   return (
     <section className="secao pagina">
+      <p className="guia-trilha" aria-label={pick("Você está aqui", "You are here")}>
+        <Link to="/">gat</Link>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{pick("Novidades", "News")}</span>
+      </p>
       <SectionHeading
         eyebrow={pick("novidades", "what's new")}
         title={
@@ -65,7 +60,7 @@ export default function Novidades() {
       </div>
 
       {!ok ? (
-        <aside className="dica dica-aviso" role="status">
+        <aside className="dica" role="status">
           <Paw className="dica-pata" />
           {pick(
             "Não consegui falar com a API do GitHub agora (pode ser rate limit ou rede). A versão atual continua aqui em cima — e as novidades completas estão no GitHub. Tenta de novo em alguns minutos. 🐾",
@@ -83,7 +78,7 @@ export default function Novidades() {
                 <header>
                   <span className="release-tag">{r.tag}</span>
                   <h3>{r.name}</h3>
-                  <time dateTime={r.date}>{fmtDate(r.date, lang)}</time>
+                  <time dateTime={r.date}>{fmtDate(r.date, lang, "long")}</time>
                 </header>
                 {r.notes ? <p>{r.notes}</p> : null}
                 <a href={r.url} target="_blank" rel="noreferrer">
@@ -114,7 +109,7 @@ export default function Novidades() {
                 <span className="commit-msg">{c.message}</span>
                 <span className="commit-meta">
                   {c.author ? `@${c.author} · ` : ""}
-                  <time dateTime={c.date}>{fmtDate(c.date, lang)}</time>
+                  <time dateTime={c.date}>{fmtDate(c.date, lang, "long")}</time>
                 </span>
               </li>
             ))}

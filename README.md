@@ -27,6 +27,14 @@ cores vivas e patinhas, com modo claro e escuro.
 - **Versão do gat** buscada no servidor do `package.json` raw de
   `bielbal/gat` (cache de 1h em memória, fallback `0.1.1` se a rede falhar),
   mostrada no header, hero, stats e rodapé.
+- **Comandos** buscados no servidor do `commands.json` raw de `bielbal/gat`
+  (mesmo padrão: cache de 1h, fallback local em `src/lib/content.ts` se o
+  fetch falhar) e renderizados na home e em `/guia/comandos` — mudar um
+  comando no repo do gat atualiza o site sozinho, sem rebuild. O parser
+  aceita array na raiz ou objeto com `commands`/`comandos`, campos em
+  PT/EN (`nome`, `descricao`, `equivalente`, `atalhos`, `exemplos`,
+  `categoria`...) e texto solto ou `{ pt, en }`. `GAT_COMMANDS_URL`
+  (opcional, só servidor) sobrescreve a URL pra teste/preview.
 
 ## Rodar local
 
@@ -79,7 +87,7 @@ Veja `.env.example` (só os nomes, sem valores).
 
 | Rota | O que é |
 |---|---|
-| `/` | Home: hero, 19 comandos, antes × depois, conectar, como funciona, novidades (teaser), FAQ, instalar, contribuir |
+| `/` | Home: hero, comandos (do `commands.json` do gat), antes × depois, conectar, como funciona, novidades (teaser), FAQ, instalar, contribuir |
 | `/guia` | Guia: primeiros passos |
 | `/guia/comandos` | Guia: tabela de comandos |
 | `/guia/login` | Guia: login e token |
@@ -107,12 +115,12 @@ src/
                         CopyInstall, Faq, SectionHeading, FeedbackForm
   routes/               Home, Guia*, Novidades, Sugestoes, ReportarBug, NotFound
   lib/
-    content.ts          comandos, FAQ e links (PT/EN)
+    content.ts          fallback local dos comandos, FAQ e links (PT/EN)
     theme.tsx           tema claro/escuro (localStorage + cookie)
     lang.tsx            idioma PT/EN
     version-context.tsx versão atual do gat (vinda do servidor)
     prefs.server.ts     lê tema/idioma dos cookies (SSR sem flash)
-    github.server.ts    versão + releases/commits (cache + fallback) — servidor
+    github.server.ts    versão + comandos + releases/commits (cache + fallback) — servidor
     feedback.server.ts  validação, anti-spam e envio pro Discord — servidor
     feedback-route.server.ts  loader/action compartilhados dos formulários
 public/favicon.svg      gatinho >_ (mesma identidade do site original)

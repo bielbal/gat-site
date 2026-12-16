@@ -6,16 +6,36 @@ export const INSTALL_PS1 =
 
 export type Accent = "lime" | "pink" | "cyan" | "yellow" | "violet" | "orange";
 
-export interface Command {
-  name: string;
-  arg?: { pt: string; en: string };
-  desc: { pt: string; en: string };
-  git: { pt: string; en: string };
-  accent: Accent;
-  badge?: { pt: string; en: string };
+export interface Localized {
+  pt: string;
+  en: string;
 }
 
-/** Os 19 comandos, na mesma ordem do site original. */
+export interface Command {
+  name: string;
+  arg?: Localized;
+  desc: Localized;
+  git: Localized;
+  accent: Accent;
+  badge?: Localized;
+  /** Atalhos/aliases (ex.: ["s"]), quando o commands.json traz. */
+  aliases?: string[];
+  /** Exemplos de uso (linhas de terminal), quando o commands.json traz. */
+  examples?: Localized[];
+  /** Categoria (ex.: "dia a dia"), quando o commands.json traz. */
+  category?: Localized;
+  /** false = só aparece no guia (ex.: logout, que na home vive na seção conectar). */
+  home?: boolean;
+}
+
+/**
+ * FALLBACK local dos comandos (cópia dos dados atuais do site).
+ * A fonte de verdade é o commands.json do repo bielbal/gat, buscado no
+ * servidor em lib/github.server.ts (getCommands, cache de 1h); esta lista
+ * só entra se o fetch falhar/ vier inválido, e completa campos que o
+ * JSON remoto não trouxer (descrição, equivalente git, cor...).
+ * Os 19 da home + logout (só no guia), na mesma ordem do site original.
+ */
 export const COMMANDS: Command[] = [
   {
     name: "up",
@@ -38,16 +58,6 @@ export const COMMANDS: Command[] = [
     accent: "cyan",
   },
   {
-    name: "sync",
-    arg: { pt: '"mensagem"', en: '"message"' },
-    desc: {
-      pt: "Com mensagem: salva, baixa e envia num comando só. Sem mensagem: só sincroniza.",
-      en: "With a message: saves, pulls and pushes in one command. Without: just syncs.",
-    },
-    git: { pt: "git add -A && git commit && git pull && git push", en: "git add -A && git commit && git pull && git push" },
-    accent: "pink",
-  },
-  {
     name: "down",
     desc: {
       pt: "Baixa as novidades do remoto para a sua máquina.",
@@ -55,6 +65,15 @@ export const COMMANDS: Command[] = [
     },
     git: { pt: "git pull", en: "git pull" },
     accent: "yellow",
+  },
+  {
+    name: "sync",
+    desc: {
+      pt: "Sincroniza os dois lados num comando só: baixa as novidades do remoto e envia as suas.",
+      en: "Syncs both ways in a single command: downloads what's new on the remote and pushes yours.",
+    },
+    git: { pt: "git pull && git push", en: "git pull && git push" },
+    accent: "pink",
   },
   {
     name: "status",
@@ -188,15 +207,30 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "connect",
-    arg: { pt: "bielbal/gat", en: "bielbal/gat" },
     desc: {
-      pt: "Conecta a pasta ao repositório remoto: inicializa o git se preciso, configura o origin e o upstream, e já deixa tudo pronto pro gat up.",
-      en: "Connects the folder to the remote repo: initializes git if needed, sets origin and upstream, and leaves everything ready for gat up.",
+      pt: "Abre um menu pra conectar o projeto, sem decorar comando: conectar um repositório existente, clonar um do GitHub ou criar um novo — e já deixa tudo pronto pro gat up.",
+      en: "Opens a menu to connect your project, no commands to memorize: connect an existing repository, clone one from GitHub or create a new one — ready for gat up.",
     },
-    git: { pt: "git init + git remote add origin", en: "git init + git remote add origin" },
+    git: {
+      pt: "menu: conectar existente · clonar · criar novo",
+      en: "menu: connect existing · clone · create new",
+    },
     accent: "cyan",
   },
+  {
+    name: "logout",
+    home: false,
+    desc: {
+      pt: "Remove o login salvo deste PC, sem tocar no código nem no repositório.",
+      en: "Removes the login saved on this PC, without touching your code or repository.",
+    },
+    git: { pt: "remove o token salvo", en: "removes the saved token" },
+    accent: "pink",
+  },
 ];
+
+/** Nome explícito pro uso como fallback no servidor. */
+export const FALLBACK_COMMANDS = COMMANDS;
 
 export interface FaqItem {
   q: { pt: string; en: string };
@@ -263,8 +297,8 @@ export const FAQ: FaqItem[] = [
   {
     q: { pt: "O que acontece sem internet?", en: "What happens without internet?" },
     a: {
-      pt: "O que é local continua funcionando: save, status, undo, clean e cache. O que fala com o GitHub — up, down, sync, login, new e delete — precisa de conexão. Seus commits ficam salvos na sua máquina e você envia depois com gat up ou gat sync.",
-      en: "Local stuff keeps working: save, status, undo, clean and cache. Anything that talks to GitHub — up, down, sync, login, new and delete — needs a connection. Your commits stay saved on your machine and you push later with gat up or gat sync.",
+      pt: "O que é local continua funcionando: save, status, undo, clean e cache. O que fala com o GitHub — up, down, sync, login, new e delete — precisa de conexão. Seus commits ficam salvos na sua máquina e você envia depois com gat up.",
+      en: "Local stuff keeps working: save, status, undo, clean and cache. Anything that talks to GitHub — up, down, sync, login, new and delete — needs a connection. Your commits stay saved on your machine and you push later with gat up.",
     },
   },
   {
@@ -284,8 +318,8 @@ export const FAQ: FaqItem[] = [
   {
     q: { pt: "Como salvo e envio de uma vez? E se eu quiser só local?", en: "How do I save and push at once? What if I want local only?" },
     a: {
-      pt: 'gat up "mensagem" salva e envia num comando só. Só local é gat save "mensagem". Sem mensagem no terminal, o gat pergunta e oferece enviar ou local numa tecla — Enter envia. E gat sync "mensagem" salva, baixa e envia de uma vez.',
-      en: 'gat up "message" saves and pushes in one command. Local only is gat save "message". With no message in the terminal, gat asks and offers push-or-local in one keypress — Enter pushes. And gat sync "message" saves, pulls and pushes at once.',
+      pt: 'gat up "mensagem" salva e envia num comando só. Só local é gat save "mensagem". Sem mensagem no terminal, o gat pergunta e oferece enviar ou local numa tecla — Enter envia. Pra baixar as novidades do remoto é gat down, e pra sincronizar os dois lados de uma vez (baixar + enviar) é gat sync.',
+      en: 'gat up "message" saves and pushes in one command. Local only is gat save "message". With no message in the terminal, gat asks and offers push-or-local in one keypress — Enter pushes. To pull what is new on the remote, use gat down — and to sync both ways at once (pull + push), use gat sync.',
     },
   },
 ];

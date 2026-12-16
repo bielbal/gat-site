@@ -1,15 +1,22 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLoaderData, useLocation } from "react-router";
+import { getCommands } from "../lib/github.server";
 import { Paw } from "../components/Cat";
 
 const PAGINAS = [
   { to: "/guia", label: "Primeiros passos", end: true, desc: "Instalar e usar" },
-  { to: "/guia/comandos", label: "Comandos", end: false, desc: "Todos os 19" },
+  { to: "/guia/comandos", label: "Comandos", end: false, desc: "" }, // desc vem do loader (contagem real)
   { to: "/guia/login", label: "Login e token", end: false, desc: "Conta do GitHub" },
   { to: "/guia/seguranca", label: "Segurança", end: false, desc: "Cofre e confirmações" },
   { to: "/guia/faq", label: "FAQ", end: false, desc: "Dúvidas comuns" },
 ];
 
+export async function loader() {
+  // Contagem real de comandos (commands.json do gat, cache de 1h/fallback).
+  return { commandCount: (await getCommands()).length };
+}
+
 export default function GuiaLayout() {
+  const { commandCount } = useLoaderData<typeof loader>();
   const { pathname } = useLocation();
   const atual = PAGINAS.find((p) => (p.end ? pathname === p.to : pathname.startsWith(p.to)));
 
@@ -29,7 +36,7 @@ export default function GuiaLayout() {
               className={({ isActive }) => (isActive ? "ativo" : undefined)}
             >
               <span className="guia-nav-rotulo">{p.label}</span>
-              <span className="guia-nav-desc">{p.desc}</span>
+              <span className="guia-nav-desc">{p.to === "/guia/comandos" ? `Todos os ${commandCount}` : p.desc}</span>
             </NavLink>
           ))}
         </nav>

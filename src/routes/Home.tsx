@@ -4,36 +4,29 @@ import { CopyInstall } from "../components/CopyInstall";
 import { FaqList } from "../components/Faq";
 import { Mark, SectionHeading } from "../components/SectionHeading";
 import { Hi, Ok, P, Str, Terminal } from "../components/Terminal";
-import { COMMANDS, GITHUB_URL, INSTALL_PS1, INSTALL_SH } from "../lib/content";
-import { getNews } from "../lib/github.server";
+import { GITHUB_URL, INSTALL_PS1, INSTALL_SH } from "../lib/content";
+import { fmtDate } from "../lib/format-date";
+import { getCommands, getNews } from "../lib/github.server";
 import { useLang, usePick } from "../lib/lang";
 import { useGatVersion } from "../lib/version-context";
 
 export async function loader() {
-  const news = await getNews();
+  // Comandos vêm do commands.json do repo bielbal/gat (server-side, cache
+  // de 1h, fallback local) — mudar comando lá atualiza aqui sem rebuild.
+  const [news, commands] = await Promise.all([getNews(), getCommands()]);
   return {
     latestRelease: news.releases[0] ?? null,
     latestCommit: news.commits[0] ?? null,
     newsOk: news.ok,
+    commands: commands.filter((c) => c.home !== false),
   };
-}
-
-function fmtDate(iso: string, lang: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 }
 
 export default function Home() {
   const pick = usePick();
   const { lang } = useLang();
   const version = useGatVersion();
-  const { latestRelease, latestCommit, newsOk } = useLoaderData<typeof loader>();
+  const { latestRelease, latestCommit, newsOk, commands } = useLoaderData<typeof loader>();
 
   return (
     <>
@@ -55,8 +48,8 @@ export default function Home() {
           </h1>
           <p className="subtitulo">
             {pick(
-              "O gat é a linha de comando que traduz o git pra comandos do dia a dia. Salvar, enviar e sincronizar ",
-              "gat is the command line that translates git into everyday commands. Save, push and sync ",
+              "O gat é a linha de comando que traduz o git pra comandos do dia a dia. Salvar, enviar e baixar ",
+              "gat is the command line that translates git into everyday commands. Save, push and pull ",
             )}
             <strong>{pick("sem decorar flag nenhuma", "without memorizing a single flag")}</strong>.
           </p>
@@ -82,7 +75,7 @@ export default function Home() {
         <div className="hero-visual">
           <div className="mascote-adesivo" aria-hidden="true">
             <CatMascot className="mascote" />
-            <span className="adesivo adesivo-a">save · up · sync</span>
+            <span className="adesivo">save · up · down · sync</span>
           </div>
           <Terminal
             title={pick("meu-projeto — gat", "my-project — gat")}
@@ -116,7 +109,7 @@ export default function Home() {
 
         <ul className="stats" aria-label={pick("Resumo do gat", "gat at a glance")}>
           <li className="stat">
-            <strong>19</strong>
+            <strong>{commands.length}</strong>
             <span>{pick("comandos curtos", "short commands")}</span>
           </li>
           <li className="stat">
@@ -137,12 +130,13 @@ export default function Home() {
       {/* ---------- MARQUEE ---------- */}
       <div className="marquee" aria-hidden="true">
         <div className="marquee-trilho">
-          {[0, 1].map((n) => (
-            <span key={n}>
-              save 🐾 up 🐾 down 🐾 sync 🐾 status 🐾 undo 🐾 cancel 🐾 connect 🐾 login 🐾
-              clone 🐾 new 🐾 check 🐾 clean 🐾 cache 🐾 update 🐾{" "}
-            </span>
-          ))}
+          <span>
+            {commands
+              .map((c) => c.name)
+              .filter(Boolean)
+              .join(" 🐾 ")}{" "}
+            🐾
+          </span>
         </div>
       </div>
 
@@ -157,12 +151,12 @@ export default function Home() {
             </>
           }
           intro={pick(
-            "Dezenove comandos cobrem a rotina inteira. O que é destrutivo, o gat pergunta antes de fazer.",
-            "Nineteen commands cover the whole routine. Anything destructive, gat asks before doing.",
+            `${commands.length} comandos cobrem a rotina inteira. O que é destrutivo, o gat pergunta antes de fazer.`,
+            `${commands.length} commands cover the whole routine. Anything destructive, gat asks before doing.`,
           )}
         />
         <div className="comandos-grade">
-          {COMMANDS.map((cmd) => (
+          {commands.map((cmd) => (
             <article className={`comando acento-${cmd.accent}`} key={cmd.name || "menu"}>
               <h3>
                 <code>
@@ -173,11 +167,31 @@ export default function Home() {
                 </code>
                 {cmd.badge ? <span className="comando-selo">{cmd.badge[lang]}</span> : null}
               </h3>
-              <p>{cmd.desc[lang]}</p>
-              <p className="comando-git">
-                <span aria-hidden="true">↳ </span>
-                <code>{cmd.git[lang]}</code>
-              </p>
+              {cmd.category ? <p className="comando-categoria">{cmd.category[lang]}</p> : null}
+              {cmd.desc[lang] ? <p>{cmd.desc[lang]}</p> : null}
+              {cmd.aliases?.length ? (
+                <p className="comando-meta">
+                  {pick("atalhos: ", "aliases: ")}
+                  {cmd.aliases.map((a) => (
+                    <code key={a}>gat {a}</code>
+                  ))}
+                </p>
+              ) : null}
+              {cmd.examples?.length ? (
+                <ul className="comando-exemplos">
+                  {cmd.examples.map((ex, i) => (
+                    <li key={i}>
+                      <code>{ex[lang]}</code>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {cmd.git[lang] ? (
+                <p className="comando-git">
+                  <span aria-hidden="true">↳ </span>
+                  <code>{cmd.git[lang]}</code>
+                </p>
+              ) : null}
             </article>
           ))}
         </div>
@@ -203,7 +217,6 @@ export default function Home() {
             <p className="painel-rotulo">{pick("git cru", "raw git")}</p>
             <pre>{`git add -A
 git commit -m "${pick("arrumei o login", "fixed the login")}"
-git pull --rebase
 git push origin main
 git status`}</pre>
           </div>
@@ -214,11 +227,11 @@ git status`}</pre>
             <p className="painel-rotulo">gat 🐾</p>
             <pre>
               <P />
-              {"gat sync "}
+              {"gat up "}
               <Str>{pick('"arrumei o login"', '"fixed the login"')}</Str>
               {"\n"}
               <Ok />
-              {pick("Salvo e sincronizado! 🚀", "Saved and synced! 🚀")}
+              {pick("Salvo e enviado! 🚀", "Saved and pushed! 🚀")}
             </pre>
             <p className="painel-nota">
               {pick(
@@ -241,8 +254,8 @@ git status`}</pre>
             </>
           }
           intro={pick(
-            "Login salvo no PC pelo cofre do sistema e repositório conectado com um atalho curto.",
-            "Login saved on your PC in the system vault and repository connected with a short shortcut.",
+            "Login salvo no PC pelo cofre do sistema e projeto conectado por um menu simples — existente, clone ou novo.",
+            "Login saved on your PC in the system vault and project connected through a simple menu — existing, clone or new.",
           )}
         />
         <div className="conectar-grade">
@@ -265,12 +278,12 @@ git status`}</pre>
             </article>
             <article className="mini-cartao acento-cyan">
               <h3>
-                <code>gat connect bielbal/gat</code>
+                <code>gat connect</code>
               </h3>
               <p>
                 {pick(
-                  "Conecta a pasta ao repositório remoto: inicializa o git se preciso, configura o origin e o upstream, e já deixa tudo pronto pro gat up. Aceita atalho usuario/repo ou URL completa.",
-                  "Connects the folder to the remote repo: initializes git if needed, sets origin and upstream, and leaves everything ready for gat up. Accepts the user/repo shortcut or a full URL.",
+                  "Abre um menu pra conectar o projeto, sem decorar comando: conectar um repositório existente, clonar um do GitHub ou criar um novo. Ele inicializa o git se preciso, configura o origin e o upstream, e já deixa tudo pronto pro gat up.",
+                  "Opens a menu to connect your project, no commands to memorize: connect an existing repository, clone one from GitHub or create a new one. It initializes git if needed, sets origin and upstream, and leaves everything ready for gat up.",
                 )}
               </p>
             </article>
@@ -289,8 +302,8 @@ git status`}</pre>
           <Terminal
             title={pick("primeira vez num PC novo", "first time on a new PC")}
             ariaLabel={pick(
-              "Exemplo: gat login e gat connect conectando o projeto",
-              "Example: gat login and gat connect connecting the project",
+              "Exemplo: gat login e gat connect abrindo o menu de conexão do projeto",
+              "Example: gat login and gat connect opening the project connection menu",
             )}
           >
             <P />
@@ -299,12 +312,14 @@ git status`}</pre>
             {pick("conta conectada e salva neste PC", "account connected and saved on this PC")}
             {"\n\n"}
             <P />
-            {"gat connect bielbal/gat\n"}
+            {"gat connect\n"}
             <Ok />
-            {pick("conectado a ", "connected to ")}
-            <Hi>github.com/bielbal/gat</Hi>
-            {pick(" · pronto pro ", " · ready for ")}
-            <Hi>gat up</Hi>
+            {pick("menu: ", "menu: ")}
+            <Hi>{pick("conectar existente", "connect existing")}</Hi>
+            {" · "}
+            <Hi>{pick("clonar", "clone")}</Hi>
+            {" · "}
+            <Hi>{pick("criar novo", "create new")}</Hi>
           </Terminal>
         </div>
       </section>
@@ -372,10 +387,9 @@ git status`}</pre>
             </span>
           </div>
           <div className="fluxo-setas" aria-hidden="true">
-            <span>
-              gat up 🚀 →
-            </span>
+            <span>gat up 🚀 →</span>
             <span>← gat down</span>
+            <span>⇄ gat sync</span>
           </div>
           <div className="fluxo-caixa fluxo-github">
             <strong>GitHub</strong>
@@ -386,8 +400,8 @@ git status`}</pre>
         <Terminal
           title={pick("quando dá errado", "when things go wrong")}
           ariaLabel={pick(
-            "Exemplo de erro explicado: o remoto tem novidades, rode gat sync",
-            "Example of an explained error: the remote has updates, run gat sync",
+            "Exemplo de erro explicado: o remoto tem novidades, rode gat down",
+            "Example of an explained error: the remote has updates, run gat down",
           )}
         >
           <P />
@@ -399,8 +413,10 @@ git status`}</pre>
           )}
           {"\n💡 "}
           {pick("Rode ", "Run ")}
-          <Hi>gat sync</Hi>
-          {pick(" para baixar e enviar de uma vez.", " to pull and push at once.")}
+          <Hi>gat down</Hi>
+          {pick(" para baixar as novidades, e depois ", " to pull what's new, then ")}
+          <Hi>gat up</Hi>
+          {pick(" para enviar.", " to push.")}
         </Terminal>
       </section>
 
