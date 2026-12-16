@@ -1,34 +1,59 @@
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Paw } from "../components/Cat";
 
 const PAGINAS = [
-  { to: "/guia", label: "Primeiros passos", end: true },
-  { to: "/guia/comandos", label: "Comandos", end: false },
-  { to: "/guia/login", label: "Login e token", end: false },
-  { to: "/guia/seguranca", label: "Segurança", end: false },
-  { to: "/guia/faq", label: "FAQ", end: false },
+  { to: "/guia", label: "Primeiros passos", end: true, desc: "Instalar e usar" },
+  { to: "/guia/comandos", label: "Comandos", end: false, desc: "Todos os 19" },
+  { to: "/guia/login", label: "Login e token", end: false, desc: "Conta do GitHub" },
+  { to: "/guia/seguranca", label: "Segurança", end: false, desc: "Cofre e confirmações" },
+  { to: "/guia/faq", label: "FAQ", end: false, desc: "Dúvidas comuns" },
 ];
 
 export default function GuiaLayout() {
+  const { pathname } = useLocation();
+  const atual = PAGINAS.find((p) => (p.end ? pathname === p.to : pathname.startsWith(p.to)));
+
   return (
     <div className="guia">
-      <p className="etiqueta">
-        <Paw className="etiqueta-pata" />
-        guia do gat 🐾
-      </p>
-      <nav className="guia-nav" aria-label="Páginas do guia">
-        {PAGINAS.map((p) => (
-          <NavLink
-            key={p.to}
-            to={p.to}
-            end={p.end}
-            className={({ isActive }) => (isActive ? "ativo" : undefined)}
-          >
-            {p.label}
-          </NavLink>
-        ))}
-      </nav>
-      <Outlet />
+      <aside className="guia-lateral">
+        <p className="guia-lateral-titulo">
+          <Paw className="etiqueta-pata" />
+          Guia do gat
+        </p>
+        <nav className="guia-nav" aria-label="Páginas do guia">
+          {PAGINAS.map((p) => (
+            <NavLink
+              key={p.to}
+              to={p.to}
+              end={p.end}
+              className={({ isActive }) => (isActive ? "ativo" : undefined)}
+            >
+              <span className="guia-nav-rotulo">{p.label}</span>
+              <span className="guia-nav-desc">{p.desc}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="guia-lateral-cartao">
+          <strong>Travou em algo?</strong>
+          <p>Rode gat check no terminal ou mande uma sugestão pra gente.</p>
+          <Link to="/sugestoes">Mandar sugestão →</Link>
+        </div>
+      </aside>
+
+      <div className="guia-principal">
+        <p className="guia-trilha" aria-label="Você está aqui">
+          <Link to="/">gat</Link>
+          <span aria-hidden="true"> / </span>
+          <Link to="/guia">Guia</Link>
+          {atual ? (
+            <>
+              <span aria-hidden="true"> / </span>
+              <span aria-current="page">{atual.label}</span>
+            </>
+          ) : null}
+        </p>
+        <Outlet />
+      </div>
     </div>
   );
 }

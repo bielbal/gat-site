@@ -39,93 +39,95 @@ export default function Home() {
     <>
       {/* ---------- HERO ---------- */}
       <section className="hero">
+        <div className="hero-brilho" aria-hidden="true" />
         <Paw className="hero-pata hero-pata-a" />
         <Paw className="hero-pata hero-pata-b" />
-        <div className="hero-grade">
-          <div className="hero-texto">
-            <p className="selo">
-              <span className="selo-ponto" aria-hidden="true" />
-              {pick("git intuitivo, em português claro", "intuitive git, in plain language")}
-              <span className="selo-versao">v{version}</span>
-            </p>
-            <h1 className="hero-titulo">
-              gat<span className="ponto">.</span>
-            </h1>
-            <p className="subtitulo">
-              {pick(
-                "O git que você já conhece, com comandos que fazem sentido. Salvar, enviar e sincronizar ",
-                "The git you already know, with commands that make sense. Save, push and sync ",
-              )}
-              <strong>{pick("sem decorar flag nenhuma", "without memorizing a single flag")}</strong>.
-            </p>
-            <div className="hero-ctas">
-              <a className="cta cta-primario" href="#instalar">
-                {pick("Instalar em 1 comando", "Install in 1 command")} ↓
-              </a>
-              <a className="cta cta-secundario" href="#comandos">
-                {pick("Ver os comandos", "See the commands")}
-              </a>
-            </div>
+        <div className="hero-centro">
+          <p className="selo">
+            <span className="selo-ponto" aria-hidden="true" />
+            {pick("git intuitivo, em português claro", "intuitive git, in plain language")}
+            <span className="selo-versao">v{version}</span>
+          </p>
+          <h1 className="hero-titulo">
+            {pick("O git que ", "The git that ")}
+            <span className="hero-destaque">{pick("faz sentido", "makes sense")}</span>
+            <span className="ponto">.</span>
+          </h1>
+          <p className="subtitulo">
+            {pick(
+              "O gat é a linha de comando que traduz o git pra comandos do dia a dia. Salvar, enviar e sincronizar ",
+              "gat is the command line that translates git into everyday commands. Save, push and sync ",
+            )}
+            <strong>{pick("sem decorar flag nenhuma", "without memorizing a single flag")}</strong>.
+          </p>
+          <div className="hero-ctas">
+            <a className="cta cta-primario" href="#instalar">
+              {pick("Instalar em 1 comando", "Install in 1 command")} ↓
+            </a>
+            <a className="cta cta-secundario" href="#comandos">
+              {pick("Ver os comandos", "See the commands")}
+            </a>
+          </div>
+          <div className="hero-instalar">
             <CopyInstall command={INSTALL_SH} />
-            <p className="nota">
-              {pick(
-                "Linux e macOS em 1 comando · Windows com script PowerShell · sem admin",
-                "Linux and macOS in 1 command · Windows via PowerShell script · no admin",
-              )}
-            </p>
           </div>
+          <p className="nota">
+            {pick(
+              "Linux e macOS em 1 comando · Windows com script PowerShell · sem admin",
+              "Linux and macOS in 1 command · Windows via PowerShell script · no admin",
+            )}
+          </p>
+        </div>
 
-          <div className="hero-visual">
-            <div className="mascote-cartao" aria-hidden="true">
-              <CatMascot className="mascote" />
-              <span className="adesivo adesivo-a">save · up · sync</span>
-              <span className="adesivo adesivo-b">🐾 sem flags</span>
-            </div>
-            <Terminal
-              title={pick("meu-projeto — gat", "my-project — gat")}
-              ariaLabel={pick(
-                "Exemplo de uso do gat no terminal: gat up com mensagem salva e envia, depois gat status e gat version",
-                "Example of gat in the terminal: gat up with a message saves and pushes, then gat status and gat version",
-              )}
-            >
-              <P />
-              {'gat up '}
-              <Str>{pick('"arrumei o login"', '"fixed the login"')}</Str>
-              {"\n"}
-              <Ok />
-              {pick("Salvo e enviado! 🚀", "Saved and pushed! 🚀")}
-              {"\n"}
-              <P />
-              {"gat status\n"}
-              <Hi>main</Hi>
-              {pick(" · tudo limpo, nada pendente ", " · all clean, nothing pending ")}
-              <Ok />
-              {"\n"}
-              <P />
-              {"gat version\n"}
-              <Ok />
-              {pick(
-                `gat v${version} · você está na versão mais recente`,
-                `gat v${version} · you're on the latest version`,
-              )}
-            </Terminal>
+        <div className="hero-visual">
+          <div className="mascote-adesivo" aria-hidden="true">
+            <CatMascot className="mascote" />
+            <span className="adesivo adesivo-a">save · up · sync</span>
           </div>
+          <Terminal
+            title={pick("meu-projeto — gat", "my-project — gat")}
+            ariaLabel={pick(
+              "Exemplo de uso do gat no terminal: gat up com mensagem salva e envia, depois gat status e gat version",
+              "Example of gat in the terminal: gat up with a message saves and pushes, then gat status and gat version",
+            )}
+          >
+            <P />
+            {'gat up '}
+            <Str>{pick('"arrumei o login"', '"fixed the login"')}</Str>
+            {"\n"}
+            <Ok />
+            {pick("Salvo e enviado! 🚀", "Saved and pushed! 🚀")}
+            {"\n"}
+            <P />
+            {"gat status\n"}
+            <Hi>main</Hi>
+            {pick(" · tudo limpo, nada pendente ", " · all clean, nothing pending ")}
+            <Ok />
+            {"\n"}
+            <P />
+            {"gat version\n"}
+            <Ok />
+            {pick(
+              `gat v${version} · você está na versão mais recente`,
+              `gat v${version} · you're on the latest version`,
+            )}
+          </Terminal>
         </div>
 
         <ul className="stats" aria-label={pick("Resumo do gat", "gat at a glance")}>
-          <li className="stat stat-lime">
+          <li className="stat">
             <strong>19</strong>
             <span>{pick("comandos curtos", "short commands")}</span>
           </li>
-          <li className="stat stat-pink">
+          <li className="stat">
             <strong>1</strong>
             <span>{pick("comando pra instalar", "command to install")}</span>
           </li>
-          <li className="stat stat-cyan">
+          <li className="stat">
             <strong>0</strong>
             <span>{pick("flags pra decorar", "flags to memorize")}</span>
           </li>
-          <li className="stat stat-yellow">
+          <li className="stat">
             <strong>v{version}</strong>
             <span>{pick("versão atual", "current version")}</span>
           </li>

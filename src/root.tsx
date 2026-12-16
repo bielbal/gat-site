@@ -42,7 +42,7 @@ export const links: LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap",
   },
 ];
 
@@ -59,7 +59,7 @@ var t=cookie("gat-theme")||localStorage.getItem("gat-theme");
 if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
 document.documentElement.setAttribute("data-theme",t);
 var m=document.querySelector('meta[name="theme-color"]');
-if(m)m.setAttribute("content",t==="dark"?"#0c0c10":"#fff6e9");
+if(m)m.setAttribute("content",t==="dark"?"#0c0c10":"#fffaf0");
 var l=cookie("gat-lang")||localStorage.getItem("gat-lang");
 if(l==="pt"||l==="en"){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l==="pt"?"pt-BR":"en";}
 }catch(e){}})();`;
@@ -70,7 +70,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#fff6e9" />
+        <meta name="theme-color" content="#fffaf0" />
         <Meta />
         <Links />
         <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
